@@ -31,7 +31,6 @@ public class ExoPlayerView extends SurfaceView implements MediaController.MediaP
     private static final long GB_IN_BYTES = 1073741824;
 
     private SimpleExoPlayer player;
-    private MediaSource mediaSource;
     private OnPlayerEventListener listener;
     private float aspectRatio;
     private boolean prepared;
@@ -76,7 +75,7 @@ public class ExoPlayerView extends SurfaceView implements MediaController.MediaP
                 ? new CacheDataSourceFactory(new SimpleCache(getContext().getCacheDir(), new LeastRecentlyUsedCacheEvictor(cacheSize), new ExoDatabaseProvider(getContext())), httpDataSourceFactory, 0)
                 : httpDataSourceFactory;
 
-        mediaSource = new ProgressiveMediaSource.Factory(dataSourceFactory)
+        MediaSource mediaSource = new ProgressiveMediaSource.Factory(dataSourceFactory)
                 .createMediaSource(uri);
         player.prepare(mediaSource);
     }
@@ -106,6 +105,8 @@ public class ExoPlayerView extends SurfaceView implements MediaController.MediaP
     }
 
     public void release() {
+        removeCallbacks(timerRunnable);
+        removeCallbacks(errorRecoveryRunnable);
         player.release();
     }
 
@@ -203,7 +204,7 @@ public class ExoPlayerView extends SurfaceView implements MediaController.MediaP
     public void onPlayerError(ExoPlaybackException error) {
         error.printStackTrace();
 
-        // Attempt to reload video
+        // Give the network some time to recover before moving on
         removeCallbacks(errorRecoveryRunnable);
         postDelayed(errorRecoveryRunnable, DURATION);
     }
@@ -243,7 +244,8 @@ public class ExoPlayerView extends SurfaceView implements MediaController.MediaP
     private Runnable errorRecoveryRunnable = new Runnable() {
         @Override
         public void run() {
-            player.prepare(mediaSource);
+            // Skip to the next video, as this one might not exist anymore
+            listener.onAlmostFinished(ExoPlayerView.this);
         }
     };
 

@@ -18,11 +18,7 @@ public abstract class AppleNewVideo extends Video {
     @Nullable
     @Override
     public Uri getUri(String option) {
-        return Uri.parse(
-                getUrl(option)
-                        // Apple seems to be using an invalid certificate
-                        .replace("https://", "http://")
-        );
+        return Uri.parse(getUrl(option));
     }
 
     @Nullable

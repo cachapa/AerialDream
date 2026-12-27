@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+
+    <!-- The 2015 videos are still served over plain HTTP -->
+    <base-config cleartextTrafficPermitted="true" />
+
+    <!-- Apple signs this server with its own root certificate, which Android doesn't include -->
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="false">sylvan.apple.com</domain>
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="@raw/apple_root_ca" />
+        </trust-anchors>
+    </domain-config>
+
+</network-security-config>
